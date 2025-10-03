@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Production Dashboard Widget</title>
+  <style>
+    :root { --bg:#0f172a; --card:#111827; --muted:#94a3b8; --text:#e5e7eb; --accent:#22c55e; --warn:#f59e0b; --danger:#ef4444; --bar:#334155; }
+    body{margin:0;background:var(--bg);font-family:ui-sans-serif,system-ui,Segoe UI,Roboto,Helvetica,Arial;color:var(--text);} 
+    .wrap{max-width:1100px;margin:0 auto;padding:20px;}
+    .grid{display:grid;gap:16px;}
+    @media(min-width:860px){.grid{grid-template-columns:1fr 1fr;}}
+    .card{background:var(--card);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.25);padding:16px;}
+    h1{font-size:22px;margin:0 0 12px}
+    h2{font-size:18px;margin:12px 0}
+    label{font-size:12px;color:var(--muted);display:block;margin-bottom:6px}
+    input{width:100%;padding:10px 12px;border-radius:12px;border:1px solid #374151;background:#0b1220;color:var(--text)}
+    .controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+    button{padding:10px 14px;border-radius:999px;border:1px solid #334155;background:#0b1220;color:var(--text);cursor:pointer}
+    button.secondary{background:#111827;border-color:#475569}
+    button.ghost{background:transparent;border-color:#293244}
+    button.danger{border-color:#7f1d1d;color:#fecaca}
+    .kpis{display:grid;gap:14px}
+    @media(min-width:680px){.kpis{grid-template-columns:1fr 1fr}}
+    .kpi h3{margin:0 0 6px;font-size:14px}
+    .bar{height:10px;background:var(--bar);border-radius:999px;overflow:hidden}
+    .fill{height:100%;background:linear-gradient(90deg,#06b6d4,#22c55e)}
+    .small{font-size:12px;color:var(--muted);margin-top:4px}
+    .row{display:grid;gap:10px;grid-template-columns:repeat(4,1fr)}
+    .toggle{display:flex;gap:8px;margin:10px 0 16px}
+    .chip{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px}
+    .green{background:rgba(16,185,129,.15);color:#34d399}
+    .yellow{background:rgba(245,158,11,.16);color:#fbbf24}
+    .red{background:rgba(239,68,68,.16);color:#f87171}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Production Dashboard Widget</h1>
+    <div class="toggle">
+      <button id="view2026">2026 Plan</button>
+      <button id="viewQ4" class="secondary">Q4 2025</button>
+      <span id="statusChip" class="chip green" style="margin-left:auto">On Track</span>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Quick Update</h2>
+        <div class="row">
+          <div>
+            <label>Conversations</label>
+            <input id="inConvos" type="number" min="0" step="1" value="0"/>
+          </div>
+          <div>
+            <label>Appointments</label>
+            <input id="inAppts" type="number" min="0" step="0.1" value="0"/>
+          </div>
+          <div>
+            <label>Closings</label>
+            <input id="inClosings" type="number" min="0" step="0.1" value="0"/>
+          </div>
+          <div>
+            <label>GCI ($)</label>
+            <input id="inGci" type="number" min="0" step="1" value="0"/>
+          </div>
+        </div>
+        <div class="controls">
+          <button id="addWeek">Add to Week</button>
+          <button id="addMonth">Add to Month</button>
+          <button id="addYear">Add to Year/Q4</button>
+          <button id="carryW2M" class="secondary">Carry Week → Month</button>
+          <button id="carryM2Y" class="secondary">Carry Month → Year/Q4</button>
+          <button id="resetWeek" class="ghost">Reset Week</button>
+          <button id="resetMonth" class="ghost">Reset Month</button>
+          <button id="resetYear" class="danger">Reset Year/Q4</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 id="sectionTitle">Yearly Totals (2026)</h2>
+        <div class="kpis">
+          <div class="kpi"><h3>Conversations</h3><div class="bar"><div id="barConvos" class="fill" style="width:0%"></div></div><div class="small" id="txtConvos"></div></div>
+          <div class="kpi"><h3>Appointments</h3><div class="bar"><div id="barAppts" class="fill" style="width:0%"></div></div><div class="small" id="txtAppts"></div></div>
+          <div class="kpi"><h3>Closings</h3><div class="bar"><div id="barClosings" class="fill" style="width:0%"></div></div><div class="small" id="txtClosings"></div></div>
+          <div class="kpi" id="gciRow"><h3>GCI ($)</h3><div class="bar"><div id="barGci" class="fill" style="width:0%"></div></div><div class="small" id="txtGci"></div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Monthly Progress</h2>
+        <div class="kpis">
+          <div class="kpi"><h3>Conversations</h3><div class="bar"><div id="barMConvos" class="fill" style="width:0%"></div></div><div class="small" id="txtMConvos"></div></div>
+          <div class="kpi"><h3>Appointments</h3><div class="bar"><div id="barMAppts" class="fill" style="width:0%"></div></div><div class="small" id="txtMAppts"></div></div>
+          <div class="kpi"><h3>Closings</h3><div class="bar"><div id="barMClosings" class="fill" style="width:0%"></div></div><div class="small" id="txtMClosings"></div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Weekly Progress</h2>
+        <div class="kpis">
+          <div class="kpi"><h3>Conversations</h3><div class="bar"><div id="barWConvos" class="fill" style="width:0%"></div></div><div class="small" id="txtWConvos"></div></div>
+          <div class="kpi"><h3>Appointments</h3><div class="bar"><div id="barWAppts" class="fill" style="width:0%"></div></div><div class="small" id="txtWAppts"></div></div>
+          <div class="kpi"><h3>Closings</h3><div class="bar"><div id="barWClosings" class="fill" style="width:0%"></div></div><div class="small" id="txtWClosings"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ---- Config ----
+    const goals2026 = { convos:350, appts:35, closings:27, gci:234525, monthly:{convos:30, appts:3, closings:2.5}, weekly:{convos:7, appts:0.7, closings:0.5}, start:"2026-01-01", end:"2026-12-31" };
+    const goalsQ4   = { convos:88,  appts:9,  closings:7,  gci:8850*7, monthly:{convos:Math.round(88/3), appts:Math.round(9/3), closings:Math.round(7/3)}, weekly:{convos:Math.round(88/13), appts:9/13, closings:7/13}, start:"2025-10-01", end:"2025-12-31" };
+
+    let mode = localStorage.getItem('pd_mode') || '2026';
+    const state = JSON.parse(localStorage.getItem('pd_state_'+mode) || '{}');
+    const data = Object.assign({
+      yConvos:0,yAppts:0,yClosings:0,yGci:0,
+      mConvos:0,mAppts:0,mClosings:0,
+      wConvos:0,wAppts:0,wClosings:0
+    }, state);
+
+    const E = id => document.getElementById(id);
+
+    function save(){ localStorage.setItem('pd_state_'+mode, JSON.stringify(data)); }
+
+    function pct(v, g){ return Math.min(100, (g>0? (v/g)*100 : 0)); }
+
+    function status(current, goal, start, end){
+      const now = new Date();
+      const s = new Date(start), e = new Date(end);
+      const total = e - s; if(total<=0) return {label:'', cls:'green'};
+      const elapsed = Math.min(Math.max(now - s, 0), total);
+      const expected = (elapsed/total)*goal;
+      if(current >= expected) return {label:'On Track or Ahead', cls:'green'};
+      if(current >= expected*0.9) return {label:'Slightly Behind', cls:'yellow'};
+      return {label:'Behind Pace', cls:'red'};
+    }
+
+    function render(){
+      const g = (mode==='2026') ? goals2026 : goalsQ4;
+      E('sectionTitle').textContent = (mode==='2026') ? 'Yearly Totals (2026)' : 'Q4 Totals (2025)';
+
+      // Status chip (based on conversations pace by default)
+      const st = status(data.yConvos, g.convos, g.start, g.end);
+      const chip = E('statusChip');
+      chip.textContent = st.label; chip.className = 'chip ' + st.cls;
+
+      // Year/Q4 bars
+      E('barConvos').style.width = pct(data.yConvos, g.convos)+'%';
+      E('txtConvos').textContent = `${data.yConvos} / ${g.convos}`;
+      E('barAppts').style.width = pct(data.yAppts, g.appts)+'%';
+      E('txtAppts').textContent = `${data.yAppts.toFixed(1)} / ${g.appts.toFixed(1)}`;
+      E('barClosings').style.width = pct(data.yClosings, g.closings)+'%';
+      E('txtClosings').textContent = `${data.yClosings.toFixed(1)} / ${g.closings.toFixed(1)}`;
+      E('barGci').style.width = pct(data.yGci, g.gci)+'%';
+      E('txtGci').textContent = `$${Math.round(data.yGci).toLocaleString()} / $${Math.round(g.gci).toLocaleString()}`;
+
+      // Monthly bars
+      E('barMConvos').style.width = pct(data.mConvos, g.monthly.convos)+'%';
+      E('txtMConvos').textContent = `${data.mConvos} / ${g.monthly.convos}`;
+      E('barMAppts').style.width = pct(data.mAppts, g.monthly.appts)+'%';
+      E('txtMAppts').textContent = `${data.mAppts.toFixed(1)} / ${g.monthly.appts.toFixed(1)}`;
+      E('barMClosings').style.width = pct(data.mClosings, g.monthly.closings)+'%';
+      E('txtMClosings').textContent = `${data.mClosings.toFixed(1)} / ${g.monthly.closings.toFixed(1)}`;
+
+      // Weekly bars
+      E('barWConvos').style.width = pct(data.wConvos, g.weekly.convos)+'%';
+      E('txtWConvos').textContent = `${data.wConvos} / ${g.weekly.convos}`;
+      E('barWAppts').style.width = pct(data.wAppts, g.weekly.appts)+'%';
+      E('txtWAppts').textContent = `${data.wAppts.toFixed(1)} / ${g.weekly.appts.toFixed(1)}`;
+      E('barWClosings').style.width = pct(data.wClosings, g.weekly.closings)+'%';
+      E('txtWClosings').textContent = `${data.wClosings.toFixed(1)} / ${g.weekly.closings.toFixed(1)}`;
+
+      // Hide GCI row for Q4 if desired (we keep it visible for both)
+      E('gciRow').style.display = 'block';
+    }
+
+    function add(scope){
+      const conv = +(E('inConvos').value||0), appt = +(E('inAppts').value||0), cls = +(E('inClosings').value||0), gci = +(E('inGci').value||0);
+      if(scope==='week'){ data.wConvos+=conv; data.wAppts+=appt; data.wClosings+=cls; }
+      if(scope==='month'){ data.mConvos+=conv; data.mAppts+=appt; data.mClosings+=cls; }
+      if(scope==='year'){ data.yConvos+=conv; data.yAppts+=appt; data.yClosings+=cls; data.yGci+=gci; }
+      save(); render();
+    }
+
+    function carry(from){
+      if(from==='week'){ data.mConvos+=data.wConvos; data.mAppts+=data.wAppts; data.mClosings+=data.wClosings; data.wConvos=data.wAppts=data.wClosings=0; }
+      if(from==='month'){ data.yConvos+=data.mConvos; data.yAppts+=data.mAppts; data.yClosings+=data.mClosings; data.mConvos=data.mAppts=data.mClosings=0; }
+      save(); render();
+    }
+
+    function reset(scope){
+      if(scope==='week'){ data.wConvos=data.wAppts=data.wClosings=0; }
+      if(scope==='month'){ data.mConvos=data.mAppts=data.mClosings=0; }
+      if(scope==='year'){ data.yConvos=data.yAppts=data.yClosings=data.yGci=0; }
+      save(); render();
+    }
+
+    function setMode(m){ mode=m; localStorage.setItem('pd_mode', mode); const st = JSON.parse(localStorage.getItem('pd_state_'+mode)||'{}'); Object.assign(data,{ yConvos:0,yAppts:0,yClosings:0,yGci:0,mConvos:0,mAppts:0,mClosings:0,wConvos:0,wAppts:0,wClosings:0 }, st); render(); }
+
+    // Wire buttons
+    E('addWeek').onclick=()=>add('week');
+    E('addMonth').onclick=()=>add('month');
+    E('addYear').onclick=()=>add('year');
+    E('carryW2M').onclick=()=>carry('week');
+    E('carryM2Y').onclick=()=>carry('month');
+    E('resetWeek').onclick=()=>reset('week');
+    E('resetMonth').onclick=()=>reset('month');
+    E('resetYear').onclick=()=>reset('year');
+    E('view2026').onclick=()=>setMode('2026');
+    E('viewQ4').onclick=()=>setMode('Q4');
+
+    render();
+  </script>
+</body>
+</html>
